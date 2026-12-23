@@ -1,0 +1,44 @@
+{
+  "name": "dsh-work-notes",
+  "version": "1.0.0",
+  "description": "按会话隔离的待办/备注清单：会话顶部面板与 work_notes 工具共用同一份数据，支持勾选、编辑、拖拽排序、复制待办到输入框，删除会话时自动清理对应待办。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "author": "henry1996-yl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henry1996-yl/dsh-work-notes.git"
+  },
+  "homepage": "https://github.com/henry1996-yl/dsh-work-notes#readme",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}
