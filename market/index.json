@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "title": { "en": "DSH Work Notes", "zh": "DSH 会话待办插件" },
+  "plugins": [
+    {
+      "name": "dsh-work-notes",
+      "title": { "en": "Session To-do List", "zh": "会话待办清单" },
+      "description": {
+        "en": "Session-isolated to-do and notes with a header panel and the work_notes tool. Supports check-off, editing, drag reordering, copying items into the composer, and automatic cleanup when a session is deleted.",
+        "zh": "按会话隔离的待办/备注清单，会话顶部面板与 work_notes 工具共用同一份数据。支持勾选、编辑、拖拽排序、复制待办到输入框，删除会话时自动清理对应待办。"
+      },
+      "icon": "icons/dsh-work-notes.svg",
+      "author": "henry1996-yl",
+      "homepage": "https://github.com/henry1996-yl/dsh-work-notes",
+      "repository": {
+        "url": "https://github.com/henry1996-yl/dsh-work-notes"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797989130,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/henry1996-yl/dsh-work-notes.git",
+            "commit": "2d11640b694b28f253e7ce3d2482eb841adccc69"
+          },
+          "engines": { "dsh": "^0.3.0-rc.4" }
+        }
+      ]
+    }
+  ]
+}
