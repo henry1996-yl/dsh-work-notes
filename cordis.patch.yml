@@ -1,0 +1,6 @@
+# dsh-work-notes bundle layer：插入一条 loader 记录。
+# 浏览器半边由包的 dsh.client 声明经 dsh-client-modules 加载；
+# 宿主半边注册 work_notes 工具与两个同源路由，待办按会话隔离。
+- insert:
+    - id: dsh-work-notes
+      name: dsh-work-notes
