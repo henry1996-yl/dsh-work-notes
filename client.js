@@ -15,8 +15,8 @@ window.__ModuleLoader__.load({
 
     const SLOT = 'conversation.session.header.utilities';
     const ID = 'dsh-work-notes';
-     const STATE_ROUTE = '__dsh-work-notes/state';
-     const MUTATE_ROUTE = '__dsh-work-notes/mutate';
+    const STATE_ROUTE = '__dsh-work-notes/state';
+    const MUTATE_ROUTE = '__dsh-work-notes/mutate';
 
     /* ---------- 同源路由请求 ---------- */
 
@@ -52,88 +52,203 @@ window.__ModuleLoader__.load({
       return next();
     }
 
-    /* ---------- 内联样式 ---------- */
+    /* ---------- 美化样式（作用域类名，避免影响宿主界面） ---------- */
 
-    const S = {
-      wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center', fontFamily: 'inherit' },
-      chip: {
-        display: 'inline-flex', alignItems: 'center', gap: '5px',
-        padding: '3px 9px', borderRadius: '14px', cursor: 'pointer',
-        border: '1px solid rgba(127,127,127,0.28)', background: 'rgba(127,127,127,0.08)',
-        color: 'var(--dsw-alias-text-primary, inherit)', fontSize: '12px', lineHeight: '18px',
-        userSelect: 'none', whiteSpace: 'nowrap',
+    const CSS = `
+      .dshwn-wrap *, .dshwn-wrap *::before, .dshwn-wrap *::after { box-sizing: border-box; }
+      .dshwn-wrap { position: relative; display: inline-flex; align-items: center; font-family: inherit; }
+      .dshwn-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 10px 4px 9px; border-radius: 999px; cursor: pointer;
+        border: 1px solid rgba(127,127,127,0.22);
+        background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(127,127,127,0.06));
+        color: var(--dsw-alias-text-primary, inherit); font-size: 12px; line-height: 18px;
+        font-weight: 500; user-select: none; white-space: nowrap;
+        transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+      }
+      .dshwn-chip:hover {
+        border-color: var(--dsw-alias-brand, #4d8bff);
+        box-shadow: 0 2px 10px rgba(77,139,255,0.16);
+        transform: translateY(-1px);
+      }
+      .dshwn-chip.is-open {
+        border-color: var(--dsw-alias-brand, #4d8bff);
+        background: linear-gradient(180deg, rgba(77,139,255,0.22), rgba(77,139,255,0.10));
+      }
+      .dshwn-chip-icon { display: inline-flex; align-items: center; color: var(--dsw-alias-brand, #4d8bff); }
+      .dshwn-badge {
+        min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px;
+        background: var(--dsw-alias-brand, #4d8bff); color: #fff;
+        font-size: 11px; font-weight: 600; text-align: center; line-height: 18px;
+        letter-spacing: .2px;
+      }
+      .dshwn-badge.is-all-done { background: #22b573; }
+      .dshwn-panel {
+        position: fixed; z-index: 9999; width: 480px; max-height: 72vh;
+        display: flex; flex-direction: column;
+        border-radius: 16px; border: 1px solid rgba(127,127,127,0.20);
+        background: var(--dsw-alias-bg-panel, #fff);
+        color: var(--dsw-alias-text-primary, #1f1f1f);
+        box-shadow: 0 18px 48px rgba(0,0,0,0.20), 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden; font-size: 14px;
+        animation: dshwn-pop .16s ease-out;
+      }
+      @keyframes dshwn-pop {
+        from { opacity: 0; transform: translateY(-6px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .dshwn-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 13px 16px;
+        background: linear-gradient(135deg, rgba(77,139,255,0.10), rgba(77,139,255,0.02) 70%);
+        border-bottom: 1px solid rgba(127,127,127,0.14);
+      }
+      .dshwn-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
+      .dshwn-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dshwn-title-dot {
+        width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+        background: var(--dsw-alias-brand, #4d8bff);
+        box-shadow: 0 0 0 3px rgba(77,139,255,0.16);
+      }
+      .dshwn-head-actions { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+      .dshwn-icon-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 26px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+        border: 1px solid transparent; background: transparent; color: inherit;
+        font-size: 12px; font-family: inherit;
+        transition: background .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .dshwn-icon-btn:hover:not(:disabled) {
+        background: rgba(127,127,127,0.12); border-color: rgba(127,127,127,0.14);
+      }
+      .dshwn-icon-btn:disabled { opacity: .38; cursor: default; }
+      .dshwn-icon-btn.is-accent { color: var(--dsw-alias-brand, #4d8bff); }
+      .dshwn-progress { height: 3px; background: rgba(127,127,127,0.12); }
+      .dshwn-progress-fill {
+        height: 100%; background: linear-gradient(90deg, var(--dsw-alias-brand, #4d8bff), #22b573);
+        transition: width .28s ease;
+      }
+      .dshwn-body { padding: 10px 14px 4px; overflow-y: auto; flex: 1 1 auto; }
+      .dshwn-body::-webkit-scrollbar { width: 6px; }
+      .dshwn-body::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.28); border-radius: 3px; }
+      .dshwn-row {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 8px; margin-bottom: 6px; border-radius: 10px;
+        border: 1px solid rgba(127,127,127,0.10);
+        background: rgba(127,127,127,0.035);
+        transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+      }
+      .dshwn-row:hover {
+        border-color: rgba(77,139,255,0.34);
+        background: rgba(77,139,255,0.06);
+      }
+      .dshwn-row.is-dragging { opacity: .38; }
+      .dshwn-row.is-drag-over { box-shadow: 0 -2px 0 var(--dsw-alias-brand, #4d8bff); }
+      .dshwn-row.is-done { background: rgba(127,127,127,0.02); }
+      .dshwn-seq {
+        flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 5px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 8px; background: rgba(77,139,255,0.14);
+        color: var(--dsw-alias-brand, #4d8bff);
+        font-size: 13px; font-weight: 700; line-height: 1;
+      }
+      .dshwn-row.is-done .dshwn-seq { background: rgba(34,181,115,0.14); color: #22b573; }
+      .dshwn-handle {
+        flex: 0 0 auto; cursor: grab; opacity: .35; font-size: 15px;
+        line-height: 24px; user-select: none; transition: opacity .15s ease;
+      }
+      .dshwn-row:hover .dshwn-handle { opacity: .8; }
+      .dshwn-check {
+        flex: 0 0 auto; width: 16px; height: 16px; margin: 0; cursor: pointer;
+        accent-color: var(--dsw-alias-brand, #4d8bff);
+      }
+      .dshwn-text { flex: 1 1 auto; word-break: break-word; line-height: 22px; font-size: 14px; }
+      .dshwn-text.is-done { text-decoration: line-through; opacity: .52; }
+      .dshwn-act {
+        flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; border-radius: 7px; cursor: pointer;
+        border: 1px solid transparent; background: transparent;
+        font-size: 13px; font-family: inherit; padding: 0;
+        transition: background .15s ease, color .15s ease, opacity .15s ease;
+      }
+      .dshwn-act:hover:not(:disabled) { background: rgba(127,127,127,0.14); }
+      .dshwn-act:disabled { opacity: .35; cursor: default; }
+      .dshwn-act.is-copy { color: var(--dsw-alias-brand, #4d8bff); }
+      .dshwn-act.is-edit { color: var(--dsw-alias-brand, #4d8bff); }
+      .dshwn-act.is-del { color: #e05a5a; }
+      .dshwn-act.is-del:hover { background: rgba(224,90,90,0.12); }
+      .dshwn-edit-row {
+        display: flex; flex-direction: column; gap: 8px; padding: 10px; margin-bottom: 6px;
+        border-radius: 10px; border: 1px solid var(--dsw-alias-brand, #4d8bff);
+        background: rgba(77,139,255,0.05);
+      }
+      .dshwn-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+      .dshwn-toggle {
+        display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+        border: none; background: transparent; color: var(--dsw-alias-brand, #4d8bff);
+        font-size: 12px; font-weight: 500; font-family: inherit; padding: 2px 0 10px;
+      }
+      .dshwn-empty { text-align: center; padding: 26px 10px 30px; opacity: .62; line-height: 22px; }
+      .dshwn-empty-icon { font-size: 24px; opacity: .55; margin-bottom: 6px; }
+      .dshwn-err {
+        color: #d94b4b; background: rgba(224,90,90,0.09);
+        border-top: 1px solid rgba(224,90,90,0.18);
+        font-size: 12px; padding: 7px 16px; line-height: 18px;
+      }
+      .dshwn-form {
+        padding: 12px 14px 14px;
+        border-top: 1px solid rgba(127,127,127,0.14);
+        background: rgba(127,127,127,0.025);
+      }
+      .dshwn-input {
+        width: 100%; padding: 9px 11px; border-radius: 10px;
+        border: 1px solid rgba(127,127,127,0.26);
+        background: var(--dsw-alias-bg-panel, #fff); color: inherit;
+        font-family: inherit; font-size: 14px; line-height: 21px; resize: vertical;
+        transition: border-color .15s ease, box-shadow .15s ease;
+      }
+      .dshwn-input:focus {
+        outline: none; border-color: var(--dsw-alias-brand, #4d8bff);
+        box-shadow: 0 0 0 3px rgba(77,139,255,0.14);
+      }
+      .dshwn-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+      .dshwn-spacer { flex: 1 1 auto; }
+      .dshwn-btn {
+        height: 30px; padding: 0 13px; border-radius: 8px; cursor: pointer;
+        border: 1px solid var(--dsw-alias-brand, #4d8bff);
+        background: linear-gradient(180deg, rgba(77,139,255,1), rgba(66,124,235,1));
+        color: #fff; font-size: 13px; font-weight: 500; font-family: inherit;
+        box-shadow: 0 2px 6px rgba(77,139,255,0.24);
+        transition: filter .15s ease, transform .15s ease;
+      }
+      .dshwn-btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+      .dshwn-btn:disabled { opacity: .6; cursor: default; }
+      .dshwn-btn.is-ghost {
+        background: transparent; color: var(--dsw-alias-brand, #4d8bff);
+        box-shadow: none; border-color: rgba(127,127,127,0.24);
+      }
+      .dshwn-btn.is-ghost:hover:not(:disabled) {
+        border-color: var(--dsw-alias-brand, #4d8bff);
+        background: rgba(77,139,255,0.08);
+      }
+      .dshwn-select {
+        height: 30px; padding: 0 7px; border-radius: 8px;
+        border: 1px solid rgba(127,127,127,0.24);
+        background: var(--dsw-alias-bg-panel, #fff); color: inherit;
+        font-family: inherit; font-size: 12px; cursor: pointer;
+      }
+    `;
+
+    /** 清单小图标，统一线性风格。 */
+    function ListIcon() {
+      return h('svg', {
+        width: '14', height: '14', viewBox: '0 0 16 16', fill: 'none',
+        stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round',
       },
-      chipActive: { borderColor: 'var(--dsw-alias-brand, #4d8bff)', background: 'rgba(77,139,255,0.14)' },
-      badge: {
-        minWidth: '16px', height: '16px', padding: '0 4px', borderRadius: '8px',
-        background: 'var(--dsw-alias-brand, #4d8bff)', color: '#fff',
-        fontSize: '11px', textAlign: 'center', lineHeight: '16px',
-      },
-      panel: {
-        position: 'fixed', zIndex: 9999,
-        width: '480px', maxHeight: '70vh', display: 'flex', flexDirection: 'column',
-        borderRadius: '12px', border: '1px solid rgba(127,127,127,0.24)',
-        background: 'var(--dsw-alias-bg-panel, #fff)', color: 'var(--dsw-alias-text-primary, #1f1f1f)',
-        boxShadow: '0 8px 28px rgba(0,0,0,0.18)', overflow: 'hidden', fontSize: '14px',
-      },
-      head: {
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '10px 12px', borderBottom: '1px solid rgba(127,127,127,0.16)', fontWeight: 600,
-      },
-      close: { cursor: 'pointer', border: 'none', background: 'transparent', fontSize: '16px', color: 'inherit', padding: '0 4px' },
-      body: { padding: '6px 12px', overflowY: 'auto', flex: '1 1 auto' },
-      // 整行垂直居中，让序号徽章、拖拽柄、复选框和文字对齐在同一水平线。
-      row: {
-        display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 6px', margin: '0 -6px',
-        borderRadius: '6px', borderBottom: '1px solid rgba(127,127,127,0.10)',
-      },
-      rowDragging: { opacity: 0.4 },
-      rowDragOver: { boxShadow: '0 -2px 0 var(--dsw-alias-brand, #4d8bff)' },
-      // 序号做成圆形徽章，放大加粗，一眼就能看清顺序。
-      seq: {
-        flex: '0 0 auto', minWidth: '24px', height: '24px', padding: '0 5px', boxSizing: 'border-box',
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '12px',
-        background: 'rgba(127,127,127,0.14)', color: 'var(--dsw-alias-text-primary, inherit)',
-        fontSize: '15px', fontWeight: 700, lineHeight: '1',
-      },
-      handle: { flex: '0 0 auto', cursor: 'grab', opacity: 0.45, fontSize: '16px', lineHeight: '24px', userSelect: 'none' },
-      text: { flex: '1 1 auto', wordBreak: 'break-word', lineHeight: '24px', fontSize: '14px' },
-      done: { textDecoration: 'line-through', opacity: 0.55 },
-      del: { cursor: 'pointer', border: 'none', background: 'transparent', color: '#e05a5a', fontSize: '13px', padding: '0 2px' },
-      edit: { cursor: 'pointer', border: 'none', background: 'transparent', color: 'var(--dsw-alias-brand, #4d8bff)', fontSize: '13px', padding: '0 2px' },
-      copy: { cursor: 'pointer', border: 'none', background: 'transparent', color: 'var(--dsw-alias-brand, #4d8bff)', fontSize: '13px', padding: '0 2px' },
-      editRow: { display: 'flex', gap: '6px', padding: '5px 0', flexWrap: 'wrap' },
-      empty: { opacity: 0.6, padding: '14px 0', textAlign: 'center', lineHeight: '20px' },
-      form: {
-        display: 'flex', gap: '6px', padding: '10px 12px',
-        borderTop: '1px solid rgba(127,127,127,0.16)', flexWrap: 'wrap',
-      },
-      input: {
-        flex: '1 1 100%', boxSizing: 'border-box', padding: '8px 10px',
-        borderRadius: '6px', border: '1px solid rgba(127,127,127,0.3)',
-        background: 'transparent', color: 'inherit', fontFamily: 'inherit', fontSize: '14px',
-        lineHeight: '20px', resize: 'vertical',
-      },
-      btn: {
-        padding: '6px 12px', borderRadius: '6px', cursor: 'pointer',
-        border: '1px solid var(--dsw-alias-brand, #4d8bff)',
-        background: 'var(--dsw-alias-brand, #4d8bff)', color: '#fff', fontSize: '13px',
-      },
-      btnGhost: { background: 'transparent', color: 'var(--dsw-alias-brand, #4d8bff)' },
-      err: { color: '#e05a5a', fontSize: '12px', padding: '0 12px 8px' },
-      // 已完成项的折叠开关，放在列表顶部，点击切换显示/隐藏。
-      toggleDone: {
-        display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
-        border: 'none', background: 'transparent', color: 'var(--dsw-alias-brand, #4d8bff)',
-        fontSize: '12px', padding: '4px 0 8px',
-      },
-       // 导出格式下拉框。
-       select: {
-         padding: '5px 6px', borderRadius: '6px', border: '1px solid rgba(127,127,127,0.3)',
-         background: 'transparent', color: 'inherit', fontFamily: 'inherit',
-         fontSize: '13px', cursor: 'pointer',
-       },
-     };
+        h('path', { d: 'M5 4h8M5 8h8M5 12h8' }),
+        h('path', { d: 'M2 4l.8.8L4 3.5M2 8l.8.8L4 7.5M2 12l.8.8L4 11.5' }),
+      );
+    }
 
     /* ---------- 面板组件 ---------- */
 
@@ -158,28 +273,28 @@ window.__ModuleLoader__.load({
       const [anchor, setAnchor] = useState({ top: 0, left: 0 });
       const [dragId, setDragId] = useState(null);
       const [dragOverId, setDragOverId] = useState(null);
-       // 是否已完成项折叠隐藏；导出格式默认 JSON。
-       const [showDone, setShowDone] = useState(false);
-       const [exportFmt, setExportFmt] = useState('json');
-        // 记录刚复制成功的条目，给按钮一个短暂反馈；null 表示无。
-        const [copiedId, setCopiedId] = useState(null);
-        const wrapRef = useRef(null);
-        const fileRef = useRef(null);
-        // 最近一次渲染时输入框里的整段草稿，供“撤回复制”时恢复。
-        const draftRef = useRef('');
-        // 复制前保存的草稿快照；null 表示当前没有可撤回的复制。
-        const undoRef = useRef(null);
-        // 当前已插入输入框的事项 id；同一条在未撤回前不能重复插入。
-        const insertedRef = useRef(null);
-        // 是否有可撤回的复制，用 state 驱动头部“撤回”按钮的启用状态。
-        const [canUndo, setCanUndo] = useState(false);
-        // 固定的选择器，避免每次渲染都创建新函数。
-        const selectDraft = useCallback(function (st) {
-          return (st && typeof st.draft === 'string') ? st.draft : '';
-        }, []);
-        // 订阅输入框草稿：hook 必须每次渲染都调用且顺序固定。
-        const liveDraft = (typeof props.useInput === 'function') ? props.useInput(selectDraft) : '';
-        draftRef.current = liveDraft || '';
+      // 是否已完成项折叠隐藏；导出格式默认 JSON。
+      const [showDone, setShowDone] = useState(false);
+      const [exportFmt, setExportFmt] = useState('json');
+      // 记录刚复制成功的条目，给按钮一个短暂反馈；null 表示无。
+      const [copiedId, setCopiedId] = useState(null);
+      const wrapRef = useRef(null);
+      const fileRef = useRef(null);
+      // 最近一次渲染时输入框里的整段草稿，供“撤回复制”时恢复。
+      const draftRef = useRef('');
+      // 复制前保存的草稿快照；null 表示当前没有可撤回的复制。
+      const undoRef = useRef(null);
+      // 当前已插入输入框的事项 id；同一条在未撤回前不能重复插入。
+      const insertedRef = useRef(null);
+      // 是否有可撤回的复制，用 state 驱动头部“撤回”按钮的启用状态。
+      const [canUndo, setCanUndo] = useState(false);
+      // 固定的选择器，避免每次渲染都创建新函数。
+      const selectDraft = useCallback(function (st) {
+        return (st && typeof st.draft === 'string') ? st.draft : '';
+      }, []);
+      // 订阅输入框草稿：hook 必须每次渲染都调用且顺序固定。
+      const liveDraft = (typeof props.useInput === 'function') ? props.useInput(selectDraft) : '';
+      draftRef.current = liveDraft || '';
 
       /** 打开面板前先量出标签位置，让面板贴在标签下方。 */
       function toggleOpen() {
@@ -237,6 +352,7 @@ window.__ModuleLoader__.load({
       // 顺序以服务端数组为准（拖拽排序后由 reorder 动作持久化），前端不再重排。
       const totalCount = notes.length;
       const doneCount = notes.filter((n) => !!n.done).length;
+      const percent = totalCount ? Math.round(doneCount * 100 / totalCount) : 0;
 
       /** 点击面板外部时收起。 */
       useEffect(() => {
@@ -405,41 +521,55 @@ window.__ModuleLoader__.load({
         doAction({ action: 'reorder', ids });
       }
 
-      return h('div', { ref: wrapRef, style: S.wrap },
+      return h('div', { className: 'dshwn-wrap', ref: wrapRef },
+        h('style', null, CSS),
         h('div', {
-          style: Object.assign({}, S.chip, open ? S.chipActive : {}),
+          className: 'dshwn-chip' + (open ? ' is-open' : ''),
           onClick: toggleOpen,
           title: '本对话的待办清单',
         },
+          h('span', { className: 'dshwn-chip-icon' }, h(ListIcon)),
           h('span', null, '待办'),
-          // 徽章显示进度：已完成数 / 总数。
-          h('span', { style: S.badge }, doneCount + '/' + totalCount),
+          // 徽章显示进度：已完成数 / 总数，全部完成时转绿。
+          h('span', { className: 'dshwn-badge' + (totalCount > 0 && doneCount === totalCount ? ' is-all-done' : '') },
+            doneCount + '/' + totalCount),
         ),
-        open ? h('div', { style: Object.assign({}, S.panel, { top: anchor.top, left: anchor.left }) },
-          h('div', { style: S.head },
-            h('span', null, sessionTitle ? (sessionTitle + ' · 待办事项') : '本对话待办'),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        open ? h('div', {
+          className: 'dshwn-panel',
+          style: { top: anchor.top, left: anchor.left },
+        },
+          h('div', { className: 'dshwn-head' },
+            h('span', { className: 'dshwn-title' },
+              h('span', { className: 'dshwn-title-dot' }),
+              h('span', { className: 'dshwn-title-text' },
+                sessionTitle ? (sessionTitle + ' · 待办事项') : '本对话待办'),
+            ),
+            h('div', { className: 'dshwn-head-actions' },
               h('button', {
                 type: 'button',
-                style: Object.assign({}, S.close, {
-                  fontSize: '13px',
-                  color: canUndo ? 'var(--dsw-alias-brand, #4d8bff)' : 'rgba(127,127,127,0.45)',
-                }),
+                className: 'dshwn-icon-btn' + (canUndo ? ' is-accent' : ''),
                 title: '撤回刚才复制进输入框的文字',
                 disabled: !canUndo,
                 onClick: undoCopy,
               }, '↶ 撤回'),
-              h('button', { style: S.close, onClick: () => setOpen(false) }, '×'),
+              h('button', {
+                type: 'button', className: 'dshwn-icon-btn', title: '收起',
+                onClick: () => setOpen(false),
+              }, '×'),
             ),
           ),
-         h('div', { style: S.body },
-           notes.length === 0
-              ? h('div', { style: S.empty }, '本对话还没有待办，下面添加一条吧')
+          h('div', { className: 'dshwn-progress' },
+            h('div', { className: 'dshwn-progress-fill', style: { width: percent + '%' } })),
+          h('div', { className: 'dshwn-body' },
+            notes.length === 0
+              ? h('div', { className: 'dshwn-empty' },
+                  h('div', { className: 'dshwn-empty-icon' }, '☑'),
+                  h('div', null, '本对话还没有待办，下面添加一条吧'))
               : h(Fragment, null,
                   // 有已完成项时显示折叠开关，默认收起已完成。
                   doneCount > 0
                     ? h('button', {
-                        type: 'button', style: S.toggleDone,
+                        type: 'button', className: 'dshwn-toggle',
                         onClick: () => setShowDone((v) => !v),
                       }, showDone ? '▾ 已完成 ' + doneCount + ' 项（点击收起）' : '▸ 已完成 ' + doneCount + ' 项（点击展开）')
                     : null,
@@ -447,107 +577,112 @@ window.__ModuleLoader__.load({
                   notes.map((n, i) => {
                     if (!showDone && n.done) return null;
                     // 编辑态的条目不参与拖拽。
-                  const isEditing = editing && editing.id === n.id;
-                  const inserted = insertedRef.current === n.id;
-                  const rowStyle = Object.assign({}, isEditing ? S.editRow : S.row,
-                    dragId === n.id ? S.rowDragging : {},
-                    dragOverId === n.id && dragId !== n.id ? S.rowDragOver : {});
-                  const dragProps = isEditing ? {} : {
-                    draggable: true,
-                    onDragStart: (e) => {
-                      setDragId(n.id);
-                      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', n.id); } catch (_) { /* 忽略 */ }
-                    },
-                    onDragOver: (e) => {
-                      e.preventDefault();
-                      try { e.dataTransfer.dropEffect = 'move'; } catch (_) { /* 忽略 */ }
-                      if (dragOverId !== n.id) setDragOverId(n.id);
-                    },
-                    onDragLeave: () => { if (dragOverId === n.id) setDragOverId(null); },
-                    onDrop: (e) => {
-                      e.preventDefault();
-                      const from = dragId;
-                      setDragId(null);
-                      setDragOverId(null);
-                      if (from) moveItem(from, n.id);
-                    },
-                    onDragEnd: () => { setDragId(null); setDragOverId(null); },
-                  };
-                  return h('div', Object.assign({ key: n.id, style: rowStyle }, dragProps),
-                    isEditing
-                      ? h('textarea', {
-                          style: Object.assign({}, S.input, { flex: '1 1 160px', minHeight: '64px' }),
-                          value: editing.text,
-                          onChange: (e) => setEditing(Object.assign({}, editing, { text: e.target.value })),
-                          onKeyDown: (e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); }
-                            if (e.key === 'Escape') setEditing(null);
-                          },
-                        })
-                      : h('span', { style: S.seq }, String(i + 1)),
-                    isEditing
-                      ? h(React.Fragment, null,
-                          h('button', { type: 'button', style: S.btn, onClick: saveEdit, disabled: busy }, '保存'),
-                          h('button', {
-                            type: 'button', style: Object.assign({}, S.btn, S.btnGhost),
-                            onClick: () => setEditing(null),
-                          }, '取消'),
-                        )
-                      : h(React.Fragment, null,
-                          h('span', { style: S.handle, title: '按住拖动排序' }, '⠿'),
-                          h('input', {
-                            type: 'checkbox', checked: !!n.done,
-                            onChange: () => doAction({ action: 'done', id: n.id, done: !n.done }),
-                          }),
-                          h('span', { style: Object.assign({}, S.text, n.done ? S.done : {}) }, n.text),
-                          h('button', {
-                            style: Object.assign({}, S.copy, inserted ? { opacity: 0.45, cursor: 'default' } : {}),
-                            title: inserted ? '已复制，撤回后可再次复制' : '复制到会话输入框',
-                            disabled: inserted,
-                            onClick: () => copyToInput(n),
-                          }, (copiedId === n.id || inserted) ? '✓' : '⧉'),
-                          h('button', {
-                            style: S.edit, title: '编辑',
-                            onClick: () => setEditing({ id: n.id, text: n.text }),
-                          }, '✎'),
-                          h('button', {
-                            style: S.del, title: '删除',
-                            onClick: () => doAction({ action: 'remove', id: n.id }),
-                          }, '✕'),
-                        ),
-                  );
+                    const isEditing = editing && editing.id === n.id;
+                    const inserted = insertedRef.current === n.id;
+                    const rowClass = 'dshwn-row'
+                      + (isEditing ? ' is-editing' : '')
+                      + (n.done ? ' is-done' : '')
+                      + (dragId === n.id ? ' is-dragging' : '')
+                      + (dragOverId === n.id && dragId !== n.id ? ' is-drag-over' : '');
+                    const dragProps = isEditing ? {} : {
+                      draggable: true,
+                      onDragStart: (e) => {
+                        setDragId(n.id);
+                        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', n.id); } catch (_) { /* 忽略 */ }
+                      },
+                      onDragOver: (e) => {
+                        e.preventDefault();
+                        try { e.dataTransfer.dropEffect = 'move'; } catch (_) { /* 忽略 */ }
+                        if (dragOverId !== n.id) setDragOverId(n.id);
+                      },
+                      onDragLeave: () => { if (dragOverId === n.id) setDragOverId(null); },
+                      onDrop: (e) => {
+                        e.preventDefault();
+                        const from = dragId;
+                        setDragId(null);
+                        setDragOverId(null);
+                        if (from) moveItem(from, n.id);
+                      },
+                      onDragEnd: () => { setDragId(null); setDragOverId(null); },
+                    };
+                    return h('div', Object.assign({ key: n.id, className: rowClass }, dragProps),
+                      isEditing ? null : h('span', { className: 'dshwn-seq' }, String(i + 1)),
+                      isEditing
+                        ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' } },
+                            h('textarea', {
+                              className: 'dshwn-input', style: { minHeight: '64px' },
+                              value: editing.text,
+                              onChange: (e) => setEditing(Object.assign({}, editing, { text: e.target.value })),
+                              onKeyDown: (e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                                if (e.key === 'Escape') setEditing(null);
+                              },
+                            }),
+                            h('div', { className: 'dshwn-edit-actions' },
+                              h('button', { type: 'button', className: 'dshwn-btn', onClick: saveEdit, disabled: busy }, '保存'),
+                              h('button', {
+                                type: 'button', className: 'dshwn-btn is-ghost',
+                                onClick: () => setEditing(null),
+                              }, '取消'),
+                            ),
+                          )
+                        : h(Fragment, null,
+                            h('span', { className: 'dshwn-handle', title: '按住拖动排序' }, '⠿'),
+                            h('input', {
+                              type: 'checkbox', className: 'dshwn-check', checked: !!n.done,
+                              onChange: () => doAction({ action: 'done', id: n.id, done: !n.done }),
+                            }),
+                            h('span', { className: 'dshwn-text' + (n.done ? ' is-done' : '') }, n.text),
+                            h('button', {
+                              className: 'dshwn-act is-copy',
+                              title: inserted ? '已复制，撤回后可再次复制' : '复制到会话输入框',
+                              disabled: inserted,
+                              onClick: () => copyToInput(n),
+                            }, (copiedId === n.id || inserted) ? '✓' : '⧉'),
+                            h('button', {
+                              className: 'dshwn-act is-edit', title: '编辑',
+                              onClick: () => setEditing({ id: n.id, text: n.text }),
+                            }, '✎'),
+                            h('button', {
+                              className: 'dshwn-act is-del', title: '删除',
+                              onClick: () => doAction({ action: 'remove', id: n.id }),
+                            }, '✕'),
+                          ),
+                    );
                   }),
                 ),
           ),
-          err ? h('div', { style: S.err }, err) : null,
-          saveWarn ? h('div', { style: S.err }, saveWarn) : null,
-          h('form', { style: S.form, onSubmit: submitAdd },
+          err ? h('div', { className: 'dshwn-err' }, err) : null,
+          saveWarn ? h('div', { className: 'dshwn-err' }, saveWarn) : null,
+          h('form', { className: 'dshwn-form', onSubmit: submitAdd },
             h('textarea', {
-              style: Object.assign({}, S.input, { minHeight: '72px' }), value: text, placeholder: '接下来要做的事…',
+              className: 'dshwn-input', style: { minHeight: '72px' },
+              value: text, placeholder: '接下来要做的事…',
               onChange: (e) => setText(e.target.value),
             }),
-            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', padding: '0 12px 8px' } },
-              h('button', { type: 'submit', style: S.btn, disabled: busy }, busy ? '…' : '添加'),
+            h('div', { className: 'dshwn-bar' },
+              h('button', { type: 'submit', className: 'dshwn-btn', disabled: busy }, busy ? '…' : '添加'),
+              h('span', { className: 'dshwn-spacer' }),
               h('select', {
-                style: S.select, value: exportFmt, title: '导出格式',
+                className: 'dshwn-select', value: exportFmt, title: '导出格式',
                 onChange: (e) => setExportFmt(e.target.value),
               },
                 h('option', { value: 'json' }, 'JSON'),
                 h('option', { value: 'txt' }, '文本'),
                 h('option', { value: 'md' }, 'Markdown'),
               ),
-              h('button', { type: 'button', style: Object.assign({}, S.btn, S.btnGhost), onClick: exportNotes }, '导出'),
-              h('button', { type: 'button', style: Object.assign({}, S.btn, S.btnGhost), onClick: () => fileRef.current && fileRef.current.click() }, '导入'),
+              h('button', { type: 'button', className: 'dshwn-btn is-ghost', onClick: exportNotes }, '导出'),
+              h('button', { type: 'button', className: 'dshwn-btn is-ghost', onClick: () => fileRef.current && fileRef.current.click() }, '导入'),
               h('button', {
-                type: 'button', style: Object.assign({}, S.btn, S.btnGhost),
+                type: 'button', className: 'dshwn-btn is-ghost',
                 onClick: () => doAction({ action: 'clear' }),
-              }, '清空本对话'),
+              }, '清空'),
             ),
-           h('input', {
-             ref: fileRef, type: 'file',
-             accept: '.json,application/json',
-             style: { display: 'none' }, onChange: importNotes,
-           }),
+            h('input', {
+              ref: fileRef, type: 'file',
+              accept: '.json,application/json',
+              style: { display: 'none' }, onChange: importNotes,
+            }),
           ),
         ) : null,
       );
