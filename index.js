@@ -57,6 +57,8 @@ function adopt(text) {
           sessionId: normalizeSessionId(n.sessionId),
           text: typeof n.text === 'string' ? n.text : '',
           done: n.done === true,
+          // 正在处理与已完成互斥，旧数据没有该字段时按未完成处理。
+          doing: n.doing === true && n.done !== true,
           createdAt: Number.isFinite(n.createdAt) ? n.createdAt : 0,
           updatedAt: Number.isFinite(n.updatedAt) ? n.updatedAt : 0,
         }))
@@ -111,10 +113,13 @@ function formatList(sessionId) {
   }
   const lines = [];
   for (const n of list) {
-    lines.push(`${n.done ? '[x]' : '[ ]'} ${n.text}  (id: ${n.id})`);
+    // [x] 已完成、[~] 正在处理、[ ] 待处理。
+    const mark = n.done ? '[x]' : (n.doing ? '[~]' : '[ ]');
+    lines.push(`${mark} ${n.text}  (id: ${n.id})`);
   }
   const open = list.filter((n) => !n.done).length;
-  lines.push(`—— 本对话共 ${list.length} 条，未完成 ${open} 条。`);
+  const doing = list.filter((n) => n.doing).length;
+  lines.push(`—— 本对话共 ${list.length} 条，未完成 ${open} 条，正在处理 ${doing} 条。`);
   if (saveError) lines.push('⚠ ' + saveError);
   return lines.join('\n');
 }
@@ -135,8 +140,19 @@ function applyAction(action) {
       if (notes.some((n) => n.sessionId === sid && n.text === text)) {
         return { ok: false, text: '本对话已经有相同的待办了', ...snapshot(sid) };
       }
-      notes.push({ id: newId(), sessionId: sid, text, done: false, createdAt: now, updatedAt: now });
+      notes.push({ id: newId(), sessionId: sid, text, done: false, doing: false, createdAt: now, updatedAt: now });
       message = `已记下：${text}`;
+      saveNotes();
+      break;
+    }
+    case 'doing': {
+      // 标记「正在处理」，再点一次取消；与已完成互斥。
+      const target = notes.find((n) => n.id === a.id && n.sessionId === sid);
+      if (!target) return { ok: false, text: '没找到该条目' };
+      target.doing = typeof a.doing === 'boolean' ? a.doing : !target.doing;
+      if (target.doing) target.done = false;
+      target.updatedAt = now;
+      message = target.doing ? '已标记正在处理' : '已取消正在处理';
       saveNotes();
       break;
     }
@@ -144,6 +160,7 @@ function applyAction(action) {
       const target = notes.find((n) => n.id === a.id && n.sessionId === sid);
       if (!target) return { ok: false, text: '没找到该条目' };
       target.done = typeof a.done === 'boolean' ? a.done : !target.done;
+      if (target.done) target.doing = false;
       target.updatedAt = now;
       message = target.done ? '已标记完成' : '已恢复未完成';
       saveNotes();
@@ -179,7 +196,7 @@ function applyAction(action) {
       // 一键把本会话所有未完成项标记为完成。
       let changed = 0;
       for (const n of notes) {
-        if (n.sessionId === sid && !n.done) { n.done = true; n.updatedAt = now; changed += 1; }
+        if (n.sessionId === sid && !n.done) { n.done = true; n.doing = false; n.updatedAt = now; changed += 1; }
       }
       message = changed ? `已标记完成 ${changed} 条` : '没有未完成的待办';
       if (changed) saveNotes();
@@ -217,7 +234,12 @@ function applyAction(action) {
       for (const item of incoming) {
         const text = item && typeof item.text === 'string' ? item.text.trim() : '';
         if (!text) continue;
-        notes.push({ id: newId(), sessionId: sid, text, done: item.done === true, createdAt: now, updatedAt: now });
+        notes.push({
+          id: newId(), sessionId: sid, text,
+          done: item.done === true,
+          doing: item.doing === true && item.done !== true,
+          createdAt: now, updatedAt: now,
+        });
         added += 1;
       }
       message = `已导入 ${added} 条`;
@@ -276,17 +298,18 @@ export function apply(ctx) {
     name: 'work_notes',
     description:
       '记录与查看「接下来要做的工作/备注」。待办按对话隔离，只能看到当前对话的清单。' +
-      '用户说「记下/待办/记住要做 X」用 add；想看清单用 list；做完用 done；删掉用 remove；清空用 clear；调顺序用 reorder；全部完成用 doneAll；清空已用 clearDone。',
+      '用户说「记下/待办/记住要做 X」用 add；想看清单用 list；正在处理用 doing；做完用 done；删掉用 remove；清空用 clear；调顺序用 reorder；全部完成用 doneAll；清空已用 clearDone。',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['list', 'add', 'done', 'edit', 'remove', 'clear', 'reorder', 'doneAll', 'clearDone'],
-          description: '操作：list 查看 / add 新增 / done 完成 / edit 修改 / remove 删除 / clear 清空本对话 / reorder 调整顺序 / doneAll 全部完成 / clearDone 清空已完成',
+          enum: ['list', 'add', 'doing', 'done', 'edit', 'remove', 'clear', 'reorder', 'doneAll', 'clearDone'],
+          description: '操作：list 查看 / add 新增 / doing 正在处理 / done 完成 / edit 修改 / remove 删除 / clear 清空本对话 / reorder 调整顺序 / doneAll 全部完成 / clearDone 清空已完成',
         },
         text: { type: 'string', description: '备注内容。add/edit 时必填' },
-        id: { type: 'string', description: '条目 id。done/edit/remove 时必填，可从 list 结果里取' },
+        id: { type: 'string', description: '条目 id。doing/done/edit/remove 时必填，可从 list 结果里取' },
+        doing: { type: 'boolean', description: 'doing 操作时设为 true/false；不填则切换当前状态' },
         done: { type: 'boolean', description: 'done 操作时设为 true/false；不填则切换当前状态' },
         ids: { type: 'array', items: { type: 'string' }, description: 'reorder 时的新顺序（条目 id 数组）' },
       },
