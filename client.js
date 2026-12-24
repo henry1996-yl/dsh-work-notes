@@ -110,6 +110,11 @@ window.__ModuleLoader__.load({
         background: var(--dsw-alias-brand, #4d8bff);
         box-shadow: 0 0 0 3px rgba(77,139,255,0.16);
       }
+      .dshwn-doing-pill {
+        flex: 0 0 auto; padding: 2px 8px; border-radius: 999px;
+        background: rgba(245,158,11,0.16); color: #e08a00;
+        font-size: 11px; font-weight: 600; white-space: nowrap;
+      }
       .dshwn-head-actions { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
       .dshwn-icon-btn {
         display: inline-flex; align-items: center; justify-content: center;
@@ -145,6 +150,14 @@ window.__ModuleLoader__.load({
       .dshwn-row.is-dragging { opacity: .38; }
       .dshwn-row.is-drag-over { box-shadow: 0 -2px 0 var(--dsw-alias-brand, #4d8bff); }
       .dshwn-row.is-done { background: rgba(127,127,127,0.02); }
+      .dshwn-row.is-doing {
+        border-color: rgba(245,158,11,0.45);
+        background: rgba(245,158,11,0.07);
+      }
+      .dshwn-row.is-doing:hover {
+        border-color: rgba(245,158,11,0.65);
+        background: rgba(245,158,11,0.11);
+      }
       .dshwn-seq {
         flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 5px;
         display: inline-flex; align-items: center; justify-content: center;
@@ -152,6 +165,7 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-brand, #4d8bff);
         font-size: 13px; font-weight: 700; line-height: 1;
       }
+      .dshwn-row.is-doing .dshwn-seq { background: rgba(245,158,11,0.20); color: #e08a00; }
       .dshwn-row.is-done .dshwn-seq { background: rgba(34,181,115,0.14); color: #22b573; }
       .dshwn-handle {
         flex: 0 0 auto; cursor: grab; opacity: .35; font-size: 15px;
@@ -173,6 +187,11 @@ window.__ModuleLoader__.load({
       }
       .dshwn-act:hover:not(:disabled) { background: rgba(127,127,127,0.14); }
       .dshwn-act:disabled { opacity: .35; cursor: default; }
+      /* 正在处理标记放大显示 */
+      .dshwn-act.is-doing { color: #e08a00; font-size: 20px; width: 30px; height: 30px; }
+      .dshwn-act.is-doing.is-active {
+        background: rgba(245,158,11,0.24); border-color: rgba(245,158,11,0.50);
+      }
       .dshwn-act.is-copy { color: var(--dsw-alias-brand, #4d8bff); }
       .dshwn-act.is-edit { color: var(--dsw-alias-brand, #4d8bff); }
       .dshwn-act.is-del { color: #e05a5a; }
@@ -362,6 +381,7 @@ window.__ModuleLoader__.load({
       // 顺序以服务端数组为准（拖拽排序后由 reorder 动作持久化），前端不再重排。
       const totalCount = notes.length;
       const doneCount = notes.filter((n) => !!n.done).length;
+      const doingCount = notes.filter((n) => !!n.doing).length;
       const percent = totalCount ? Math.round(doneCount * 100 / totalCount) : 0;
 
       /** 点击面板外部时收起。 */
@@ -474,14 +494,14 @@ window.__ModuleLoader__.load({
           return {
             body: JSON.stringify({
               app: 'dsh-work-notes', version: 1,
-              notes: notes.map((n) => ({ text: n.text, done: !!n.done })),
+              notes: notes.map((n) => ({ text: n.text, done: !!n.done, doing: !!n.doing })),
             }, null, 2),
             mime: 'application/json;charset=utf-8', ext: 'json',
           };
         }
         const lines = notes.map((n, i) => (exportFmt === 'md'
-          ? (n.done ? '- [x] ' : '- [ ] ') + n.text
-          : (i + 1) + '. ' + (n.done ? '[已完成] ' : '') + n.text));
+          ? (n.done ? '- [x] ' : (n.doing ? '- [~] ' : '- [ ] ')) + n.text
+          : (i + 1) + '. ' + (n.done ? '[已完成] ' : (n.doing ? '[处理中] ' : '')) + n.text));
         if (exportFmt === 'md') {
           return { body: '# ' + title + '\n\n' + lines.join('\n'), mime: 'text/markdown;charset=utf-8', ext: 'md' };
         }
@@ -520,7 +540,7 @@ window.__ModuleLoader__.load({
           }
           const items = incoming
             .filter((x) => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim())
-            .map((x) => ({ text: x.text.trim(), done: x.done === true }));
+            .map((x) => ({ text: x.text.trim(), done: x.done === true, doing: x.doing === true }));
           if (items.length === 0) { setErr('导入失败：文件里没有可导入的待办'); return; }
           void doAction({ action: 'import', notes: items });
         };
@@ -562,6 +582,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'dshwn-title-dot' }),
               h('span', { className: 'dshwn-title-text' },
                 sessionTitle ? (sessionTitle + ' · 待办事项') : '本对话待办'),
+              doingCount > 0 ? h('span', { className: 'dshwn-doing-pill' }, '处理中 ' + doingCount) : null,
             ),
             h('div', { className: 'dshwn-head-actions' },
               h('button', {
@@ -601,6 +622,7 @@ window.__ModuleLoader__.load({
                     const rowClass = 'dshwn-row'
                       + (isEditing ? ' is-editing' : '')
                       + (n.done ? ' is-done' : '')
+                      + (n.doing ? ' is-doing' : '')
                       + (dragId === n.id ? ' is-dragging' : '')
                       + (dragOverId === n.id && dragId !== n.id ? ' is-drag-over' : '');
                     const dragProps = isEditing ? {} : {
@@ -638,7 +660,7 @@ window.__ModuleLoader__.load({
                               },
                             }),
                             h('div', { className: 'dshwn-edit-actions' },
-                              h('button', { type: 'button', className: 'dshwn-btn', onClick: saveEdit, disabled: busy }, '保存'),
+                              h('button', { type: 'button', className: 'dshwn-btn', onClick: saveEdit }, '保存'),
                               h('button', {
                                 type: 'button', className: 'dshwn-btn is-ghost',
                                 onClick: () => setEditing(null),
@@ -652,6 +674,11 @@ window.__ModuleLoader__.load({
                               onChange: () => doAction({ action: 'done', id: n.id, done: !n.done }),
                             }),
                             h('span', { className: 'dshwn-text' + (n.done ? ' is-done' : '') }, n.text),
+                            h('button', {
+                              className: 'dshwn-act is-doing' + (n.doing ? ' is-active' : ''),
+                              title: n.doing ? '取消正在处理' : '标记正在处理',
+                              onClick: () => doAction({ action: 'doing', id: n.id }),
+                            }, n.doing ? '◉' : '◎'),
                             h('button', {
                               className: 'dshwn-act is-copy',
                               title: inserted ? '已复制，撤回后可再次复制' : '复制到会话输入框',
@@ -680,7 +707,8 @@ window.__ModuleLoader__.load({
               onChange: (e) => setText(e.target.value),
             }),
             h('div', { className: 'dshwn-bar' },
-              h('button', { type: 'submit', className: 'dshwn-btn', disabled: busy }, busy ? '…' : '添加'),
+              // 按钮不随 busy 变化，避免点状态标记时闪烁；防重入由 doAction 保证。
+              h('button', { type: 'submit', className: 'dshwn-btn' }, '添加'),
               h('span', { className: 'dshwn-spacer' }),
               h('select', {
                 className: 'dshwn-select', value: exportFmt, title: '导出格式',
