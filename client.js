@@ -284,7 +284,7 @@ window.__ModuleLoader__.load({
       const draftRef = useRef('');
       // 复制前保存的草稿快照；null 表示当前没有可撤回的复制。
       const undoRef = useRef(null);
-      // 当前已插入输入框的事项 id；同一条在未撤回前不能重复插入。
+      // 当前已插入输入框的事项；同一条在草稿里还在时不能重复插入。
       const insertedRef = useRef(null);
       // 是否有可撤回的复制，用 state 驱动头部“撤回”按钮的启用状态。
       const [canUndo, setCanUndo] = useState(false);
@@ -295,6 +295,16 @@ window.__ModuleLoader__.load({
       // 订阅输入框草稿：hook 必须每次渲染都调用且顺序固定。
       const liveDraft = (typeof props.useInput === 'function') ? props.useInput(selectDraft) : '';
       draftRef.current = liveDraft || '';
+
+      // 消息发出后草稿会清空，此时自动解除插入锁定，允许再次复制同一条。
+      useEffect(() => {
+        const cur = insertedRef.current;
+        if (cur && !(draftRef.current || '').includes(cur.text)) {
+          insertedRef.current = null;
+          undoRef.current = null;
+          setCanUndo(false);
+        }
+      }, [liveDraft]);
 
       /** 打开面板前先量出标签位置，让面板贴在标签下方。 */
       function toggleOpen() {
@@ -406,8 +416,8 @@ window.__ModuleLoader__.load({
 
       /** 把某条待办文本插入会话输入框光标处，并同步复制到剪贴板。 */
       function copyToInput(n) {
-        // 同一条在未撤回前不允许重复插入。
-        if (insertedRef.current === n.id) {
+        // 同一条还在草稿里时不允许重复插入；消息已发出则自动解锁。
+        if (insertedRef.current && insertedRef.current.id === n.id) {
           setErr('这条已经复制过了，撤回后才能再次复制');
           return;
         }
@@ -423,7 +433,7 @@ window.__ModuleLoader__.load({
         if (!ok) { setErr('已复制到剪贴板，但插入输入框失败，请重试'); return; }
         // 记住插入前的整段草稿，供“撤回”整段恢复。
         undoRef.current = { text: draftRef.current };
-        insertedRef.current = n.id;
+        insertedRef.current = { id: n.id, text: n.text };
         setCanUndo(true);
         setErr('');
         setCopiedId(n.id);
@@ -433,6 +443,15 @@ window.__ModuleLoader__.load({
       /** 撤回最近一次复制：用复制前保存的草稿整段恢复输入框。 */
       function undoCopy() {
         if (!undoRef.current) { setErr('没有可撤回的复制'); return; }
+        // 消息已发出、草稿不再含插入文本时，只清状态，不恢复旧草稿。
+        const cur = insertedRef.current;
+        if (cur && !(draftRef.current || '').includes(cur.text)) {
+          insertedRef.current = null;
+          undoRef.current = null;
+          setCanUndo(false);
+          setErr('');
+          return;
+        }
         if (!inputActions || typeof inputActions.setDraft !== 'function') {
           setErr('当前无法撤回输入框内容');
           return;
@@ -578,7 +597,7 @@ window.__ModuleLoader__.load({
                     if (!showDone && n.done) return null;
                     // 编辑态的条目不参与拖拽。
                     const isEditing = editing && editing.id === n.id;
-                    const inserted = insertedRef.current === n.id;
+                    const inserted = !!(insertedRef.current && insertedRef.current.id === n.id);
                     const rowClass = 'dshwn-row'
                       + (isEditing ? ' is-editing' : '')
                       + (n.done ? ' is-done' : '')
