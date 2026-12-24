@@ -305,6 +305,10 @@ window.__ModuleLoader__.load({
       const undoRef = useRef(null);
       // 当前已插入输入框的事项；同一条在草稿里还在时不能重复插入。
       const insertedRef = useRef(null);
+      // 进行中的写操作数，非 0 时跳过轮询，避免旧快照短暂覆盖新状态。
+      const pendingRef = useRef(0);
+      // 写操作版本号，用来丢弃发出后已过期的轮询快照。
+      const versionRef = useRef(0);
       // 是否有可撤回的复制，用 state 驱动头部“撤回”按钮的启用状态。
       const [canUndo, setCanUndo] = useState(false);
       // 固定的选择器，避免每次渲染都创建新函数。
@@ -334,15 +338,20 @@ window.__ModuleLoader__.load({
         setOpen((v) => !v);
       }
 
-      /** 从只读路由刷新当前会话的清单。 */
+      /** 从只读路由刷新当前会话的清单；写操作期间跳过，结果过期则丢弃。 */
       const refresh = useCallback(() => {
+        if (pendingRef.current > 0) return Promise.resolve();
+        const v0 = versionRef.current;
         const q = STATE_ROUTE + '?sessionId=' + encodeURIComponent(sessionId);
         return request(q, { method: 'GET' })
           .then((v) => {
+            if (versionRef.current !== v0) return;
             setNotes(Array.isArray(v && v.notes) ? v.notes : []);
             setSaveWarn(v && v.saveError ? String(v.saveError) : '');
           })
-          .catch((e) => setErr(String((e && e.message) || e)));
+          .catch((e) => {
+            if (versionRef.current === v0) setErr(String((e && e.message) || e));
+          });
       }, [sessionId]);
 
       // 会话切换或挂载时读一次；打开时低频轮询，便于看到工具写入的改动。
@@ -357,12 +366,15 @@ window.__ModuleLoader__.load({
       const doAction = useCallback((action) => {
         if (busy) return Promise.resolve();
         setBusy(true);
+        pendingRef.current += 1;
         return request(MUTATE_ROUTE, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(Object.assign({ sessionId }, action)),
         })
           .then((v) => {
+            // 写操作已落地，递增版本号让此前发出的轮询快照失效。
+            versionRef.current += 1;
             if (v && v.ok === false) {
               // 业务失败（如重复待办）：显示服务端原因，不动列表和输入框。
               setErr(String((v && v.text) || '操作失败'));
@@ -375,7 +387,10 @@ window.__ModuleLoader__.load({
             if (action.action === 'add') setText('');
           })
           .catch((e) => setErr(String((e && e.message) || e)))
-          .finally(() => setBusy(false));
+          .finally(() => {
+            pendingRef.current -= 1;
+            setBusy(false);
+          });
       }, [busy, sessionId]);
 
       // 顺序以服务端数组为准（拖拽排序后由 reorder 动作持久化），前端不再重排。
