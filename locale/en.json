@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Session To-do List",
-    "description": "Session-isolated to-do and notes; each item belongs only to its own conversation. Check off, edit, drag to reorder, or copy an item into the composer from the \"To-do N\" panel in the session header, or ask the AI to use the work_notes tool. Deleting a session automatically removes its items. Data lives under the DSH config directory and survives a page refresh and an app restart."
+    "description": "Session-isolated to-do and notes; each item belongs only to its own conversation. Mark an item as in progress, check it off, edit, drag to reorder, or copy it into the composer from the \"To-do N\" panel in the session header, or ask the AI to use the work_notes tool. Deleting a session automatically removes its items. Data lives under the DSH config directory and survives a page refresh and an app restart."
   }
 }
