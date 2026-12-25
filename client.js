@@ -84,7 +84,7 @@ window.__ModuleLoader__.load({
       }
       .dshwn-badge.is-all-done { background: #22b573; }
       .dshwn-panel {
-        position: fixed; z-index: 9999; width: 480px; max-height: 72vh;
+        position: fixed; z-index: 9999; width: 360px; max-height: 72vh;
         display: flex; flex-direction: column;
         border-radius: 16px; border: 1px solid rgba(127,127,127,0.20);
         background: var(--dsw-alias-bg-panel, #fff);
@@ -272,7 +272,6 @@ window.__ModuleLoader__.load({
 
     // 面板宽高按会话存本地，每个会话各自记住拉伸结果。
     const SIZE_KEY = 'dsh-work-notes:panel-size:';
-    const SIZE_GLOBAL_KEY = 'dsh-work-notes:panel-size';
 
     /** 解析尺寸记录，合法返回 {w,h}，否则 null。 */
     function parseSize(raw) {
@@ -287,14 +286,13 @@ window.__ModuleLoader__.load({
       return null;
     }
 
-    /** 读取指定会话的面板尺寸；无记录时退回旧全局尺寸或默认值。 */
+    /** 读取指定会话的面板尺寸；无记录时用默认宽度，高度自适应。 */
     function loadSize(sessionId) {
       try {
         return parseSize(localStorage.getItem(SIZE_KEY + (sessionId || '_')))
-          || parseSize(localStorage.getItem(SIZE_GLOBAL_KEY))
-          || { w: 480, h: 0 };
+          || { w: 360, h: 0 };
       } catch (_) { /* 忽略 */ }
-      return { w: 480, h: 0 };
+      return { w: 360, h: 0 };
     }
 
     /** 清单小图标，统一线性风格。 */
