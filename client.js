@@ -800,12 +800,23 @@ window.__ModuleLoader__.load({
           h('form', { className: 'dshwn-form', onSubmit: submitAdd },
             h('textarea', {
               className: 'dshwn-input', style: { minHeight: '72px' },
-              value: text, placeholder: '接下来要做的事…',
+              value: text, placeholder: '接下来要做的事…（Enter 添加，Shift+Enter 换行）',
               onChange: (e) => setText(e.target.value),
+              onKeyDown: (e) => {
+                // 回车直接添加；Shift+回车换行；输入法组合期间不拦截。
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                  e.preventDefault();
+                  submitAdd();
+                }
+              },
             }),
             h('div', { className: 'dshwn-bar' },
               // 按钮不随 busy 变化，避免点状态标记时闪烁；防重入由 doAction 保证。
               h('button', { type: 'submit', className: 'dshwn-btn' }, '添加'),
+              text ? h('button', {
+                type: 'button', className: 'dshwn-btn is-ghost',
+                title: '清空输入框', onClick: () => setText(''),
+              }, '清空输入') : null,
               h('span', { className: 'dshwn-spacer' }),
               h('select', {
                 className: 'dshwn-select', value: exportFmt, title: '导出格式',
