@@ -1,6 +1,6 @@
 {
   "name": "dsh-work-notes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "按会话隔离的待办/备注清单：会话顶部面板与 work_notes 工具共用同一份数据，支持勾选、编辑、拖拽排序、复制待办到输入框，删除会话时自动清理对应待办。",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {
@@ -39,6 +39,13 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.3.0-rc.4": "compatible",
+        "0.3.0-rc.5": "compatible",
+        "0.3.0": "compatible"
+      }
     }
   }
 }
