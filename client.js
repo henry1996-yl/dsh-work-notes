@@ -90,20 +90,32 @@ window.__ModuleLoader__.load({
         background: var(--dsw-alias-bg-panel, #fff);
         color: var(--dsw-alias-text-primary, #1f1f1f);
         box-shadow: 0 18px 48px rgba(0,0,0,0.20), 0 2px 8px rgba(0,0,0,0.08);
-        overflow: hidden; font-size: 14px;
+        overflow: hidden; font-size: 13px;
         animation: dshwn-pop .16s ease-out;
       }
+      /* 四边与四角拉伸把手 */
+      .dshwn-resizer { position: absolute; z-index: 3; user-select: none; }
+      .dshwn-resizer:hover { background: rgba(77,139,255,0.16); }
+      .dshwn-resizer.is-n { top: 0; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+      .dshwn-resizer.is-s { bottom: 0; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+      .dshwn-resizer.is-w { left: 0; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
+      .dshwn-resizer.is-e { right: 0; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
+      .dshwn-resizer.is-nw { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+      .dshwn-resizer.is-ne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+      .dshwn-resizer.is-sw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+      .dshwn-resizer.is-se { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+      .dshwn-resizing { user-select: none; }
       @keyframes dshwn-pop {
         from { opacity: 0; transform: translateY(-6px) scale(.985); }
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
       .dshwn-head {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 13px 16px;
+        padding: 10px 14px;
         background: linear-gradient(135deg, rgba(77,139,255,0.10), rgba(77,139,255,0.02) 70%);
         border-bottom: 1px solid rgba(127,127,127,0.14);
       }
-      .dshwn-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
+      .dshwn-title { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; min-width: 0; }
       .dshwn-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .dshwn-title-dot {
         width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
@@ -118,9 +130,9 @@ window.__ModuleLoader__.load({
       .dshwn-head-actions { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
       .dshwn-icon-btn {
         display: inline-flex; align-items: center; justify-content: center;
-        height: 26px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+        height: 24px; padding: 0 7px; border-radius: 7px; cursor: pointer;
         border: 1px solid transparent; background: transparent; color: inherit;
-        font-size: 12px; font-family: inherit;
+        font-size: 11px; font-family: inherit;
         transition: background .15s ease, color .15s ease, border-color .15s ease;
       }
       .dshwn-icon-btn:hover:not(:disabled) {
@@ -133,12 +145,12 @@ window.__ModuleLoader__.load({
         height: 100%; background: linear-gradient(90deg, var(--dsw-alias-brand, #4d8bff), #22b573);
         transition: width .28s ease;
       }
-      .dshwn-body { padding: 10px 14px 4px; overflow-y: auto; flex: 1 1 auto; }
+      .dshwn-body { padding: 8px 12px 4px; overflow-y: auto; flex: 1 1 auto; }
       .dshwn-body::-webkit-scrollbar { width: 6px; }
       .dshwn-body::-webkit-scrollbar-thumb { background: rgba(127,127,127,0.28); border-radius: 3px; }
       .dshwn-row {
         display: flex; align-items: center; gap: 8px;
-        padding: 8px 8px; margin-bottom: 6px; border-radius: 10px;
+        padding: 6px 8px; margin-bottom: 4px; border-radius: 9px;
         border: 1px solid rgba(127,127,127,0.10);
         background: rgba(127,127,127,0.035);
         transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
@@ -159,30 +171,30 @@ window.__ModuleLoader__.load({
         background: rgba(245,158,11,0.11);
       }
       .dshwn-seq {
-        flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 5px;
+        flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 5px;
         display: inline-flex; align-items: center; justify-content: center;
         border-radius: 8px; background: rgba(77,139,255,0.14);
         color: var(--dsw-alias-brand, #4d8bff);
-        font-size: 13px; font-weight: 700; line-height: 1;
+        font-size: 12px; font-weight: 700; line-height: 1;
       }
       .dshwn-row.is-doing .dshwn-seq { background: rgba(245,158,11,0.20); color: #e08a00; }
       .dshwn-row.is-done .dshwn-seq { background: rgba(34,181,115,0.14); color: #22b573; }
       .dshwn-handle {
-        flex: 0 0 auto; cursor: grab; opacity: .35; font-size: 15px;
-        line-height: 24px; user-select: none; transition: opacity .15s ease;
+        flex: 0 0 auto; cursor: grab; opacity: .35; font-size: 13px;
+        line-height: 22px; user-select: none; transition: opacity .15s ease;
       }
       .dshwn-row:hover .dshwn-handle { opacity: .8; }
       .dshwn-check {
-        flex: 0 0 auto; width: 16px; height: 16px; margin: 0; cursor: pointer;
+        flex: 0 0 auto; width: 14px; height: 14px; margin: 0; cursor: pointer;
         accent-color: var(--dsw-alias-brand, #4d8bff);
       }
-      .dshwn-text { flex: 1 1 auto; word-break: break-word; line-height: 22px; font-size: 14px; }
+      .dshwn-text { flex: 1 1 auto; word-break: break-word; line-height: 19px; font-size: 13px; }
       .dshwn-text.is-done { text-decoration: line-through; opacity: .52; }
       .dshwn-act {
         flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-        width: 26px; height: 26px; border-radius: 7px; cursor: pointer;
+        width: 24px; height: 24px; border-radius: 7px; cursor: pointer;
         border: 1px solid transparent; background: transparent;
-        font-size: 13px; font-family: inherit; padding: 0;
+        font-size: 12px; font-family: inherit; padding: 0;
         transition: background .15s ease, color .15s ease, opacity .15s ease;
       }
       .dshwn-act:hover:not(:disabled) { background: rgba(127,127,127,0.14); }
@@ -197,7 +209,7 @@ window.__ModuleLoader__.load({
       .dshwn-act.is-del { color: #e05a5a; }
       .dshwn-act.is-del:hover { background: rgba(224,90,90,0.12); }
       .dshwn-edit-row {
-        display: flex; flex-direction: column; gap: 8px; padding: 10px; margin-bottom: 6px;
+        display: flex; flex-direction: column; gap: 7px; padding: 8px; margin-bottom: 4px;
         border-radius: 10px; border: 1px solid var(--dsw-alias-brand, #4d8bff);
         background: rgba(77,139,255,0.05);
       }
@@ -205,38 +217,38 @@ window.__ModuleLoader__.load({
       .dshwn-toggle {
         display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
         border: none; background: transparent; color: var(--dsw-alias-brand, #4d8bff);
-        font-size: 12px; font-weight: 500; font-family: inherit; padding: 2px 0 10px;
+        font-size: 11px; font-weight: 500; font-family: inherit; padding: 2px 0 7px;
       }
-      .dshwn-empty { text-align: center; padding: 26px 10px 30px; opacity: .62; line-height: 22px; }
-      .dshwn-empty-icon { font-size: 24px; opacity: .55; margin-bottom: 6px; }
+      .dshwn-empty { text-align: center; padding: 20px 10px 24px; opacity: .62; line-height: 19px; font-size: 12px; }
+      .dshwn-empty-icon { font-size: 22px; opacity: .55; margin-bottom: 5px; }
       .dshwn-err {
         color: #d94b4b; background: rgba(224,90,90,0.09);
         border-top: 1px solid rgba(224,90,90,0.18);
-        font-size: 12px; padding: 7px 16px; line-height: 18px;
+        font-size: 11px; padding: 6px 14px; line-height: 16px;
       }
       .dshwn-form {
-        padding: 12px 14px 14px;
+        padding: 10px 12px 12px;
         border-top: 1px solid rgba(127,127,127,0.14);
         background: rgba(127,127,127,0.025);
       }
       .dshwn-input {
-        width: 100%; padding: 9px 11px; border-radius: 10px;
+        width: 100%; padding: 7px 9px; border-radius: 9px;
         border: 1px solid rgba(127,127,127,0.26);
         background: var(--dsw-alias-bg-panel, #fff); color: inherit;
-        font-family: inherit; font-size: 14px; line-height: 21px; resize: vertical;
+        font-family: inherit; font-size: 13px; line-height: 19px; resize: vertical;
         transition: border-color .15s ease, box-shadow .15s ease;
       }
       .dshwn-input:focus {
         outline: none; border-color: var(--dsw-alias-brand, #4d8bff);
         box-shadow: 0 0 0 3px rgba(77,139,255,0.14);
       }
-      .dshwn-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+      .dshwn-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
       .dshwn-spacer { flex: 1 1 auto; }
       .dshwn-btn {
-        height: 30px; padding: 0 13px; border-radius: 8px; cursor: pointer;
+        height: 28px; padding: 0 11px; border-radius: 7px; cursor: pointer;
         border: 1px solid var(--dsw-alias-brand, #4d8bff);
         background: linear-gradient(180deg, rgba(77,139,255,1), rgba(66,124,235,1));
-        color: #fff; font-size: 13px; font-weight: 500; font-family: inherit;
+        color: #fff; font-size: 12px; font-weight: 500; font-family: inherit;
         box-shadow: 0 2px 6px rgba(77,139,255,0.24);
         transition: filter .15s ease, transform .15s ease;
       }
@@ -251,12 +263,39 @@ window.__ModuleLoader__.load({
         background: rgba(77,139,255,0.08);
       }
       .dshwn-select {
-        height: 30px; padding: 0 7px; border-radius: 8px;
+        height: 28px; padding: 0 6px; border-radius: 7px;
         border: 1px solid rgba(127,127,127,0.24);
         background: var(--dsw-alias-bg-panel, #fff); color: inherit;
-        font-family: inherit; font-size: 12px; cursor: pointer;
+        font-family: inherit; font-size: 11px; cursor: pointer;
       }
     `;
+
+    // 面板宽高按会话存本地，每个会话各自记住拉伸结果。
+    const SIZE_KEY = 'dsh-work-notes:panel-size:';
+    const SIZE_GLOBAL_KEY = 'dsh-work-notes:panel-size';
+
+    /** 解析尺寸记录，合法返回 {w,h}，否则 null。 */
+    function parseSize(raw) {
+      try {
+        if (!raw) return null;
+        const v = JSON.parse(raw);
+        const w = Number(v && v.w);
+        const hh = Number(v && v.h);
+        // h=0 表示高度自适应，属于合法记录。
+        if (w >= 320 && w <= 2000 && (hh === 0 || (hh >= 220 && hh <= 2000))) return { w, h: hh };
+      } catch (_) { /* 忽略 */ }
+      return null;
+    }
+
+    /** 读取指定会话的面板尺寸；无记录时退回旧全局尺寸或默认值。 */
+    function loadSize(sessionId) {
+      try {
+        return parseSize(localStorage.getItem(SIZE_KEY + (sessionId || '_')))
+          || parseSize(localStorage.getItem(SIZE_GLOBAL_KEY))
+          || { w: 480, h: 0 };
+      } catch (_) { /* 忽略 */ }
+      return { w: 480, h: 0 };
+    }
 
     /** 清单小图标，统一线性风格。 */
     function ListIcon() {
@@ -290,6 +329,7 @@ window.__ModuleLoader__.load({
       const [saveWarn, setSaveWarn] = useState('');
       const [editing, setEditing] = useState(null);
       const [anchor, setAnchor] = useState({ top: 0, left: 0 });
+      const [size, setSize] = useState(() => loadSize(sessionId));
       const [dragId, setDragId] = useState(null);
       const [dragOverId, setDragOverId] = useState(null);
       // 是否已完成项折叠隐藏；导出格式默认 JSON。
@@ -333,9 +373,48 @@ window.__ModuleLoader__.load({
       function toggleOpen() {
         if (!open && wrapRef.current) {
           const r = wrapRef.current.getBoundingClientRect();
-          setAnchor({ top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - 488)) });
+          const w = Math.max(320, Math.min(size.w, window.innerWidth - 16));
+          setAnchor({ top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) });
         }
         setOpen((v) => !v);
+      }
+
+      /** 从四边或四角拖动调整面板大小与位置，松手后保存；只拉横向时高度仍自适应。 */
+      function startResize(e, dir) {
+        e.preventDefault();
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const rect = e.currentTarget.parentElement.getBoundingClientRect();
+        const hasE = dir.indexOf('e') >= 0;
+        const hasW = dir.indexOf('w') >= 0;
+        const hasN = dir.indexOf('n') >= 0;
+        const hasS = dir.indexOf('s') >= 0;
+        let last = { w: Math.round(rect.width), h: (hasN || hasS) ? Math.round(rect.height) : 0 };
+        document.body.classList.add('dshwn-resizing');
+        function onMove(ev) {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          let w = (hasE || hasW) ? (hasE ? rect.width + dx : rect.width - dx) : rect.width;
+          let hh = (hasN || hasS) ? (hasS ? rect.height + dy : rect.height - dy) : rect.height;
+          w = Math.max(320, Math.min(w, window.innerWidth - 16));
+          hh = Math.max(220, Math.min(hh, window.innerHeight - 16));
+          let left = hasW ? rect.left + (rect.width - w) : rect.left;
+          let top = hasN ? rect.top + (rect.height - hh) : rect.top;
+          left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+          top = Math.max(8, Math.min(top, window.innerHeight - hh - 8));
+          last = { w: Math.round(w), h: (hasN || hasS) ? Math.round(hh) : 0 };
+          setSize(last);
+          setAnchor({ top, left });
+        }
+        function onUp() {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          document.body.classList.remove('dshwn-resizing');
+          try { localStorage.setItem(SIZE_KEY + (sessionId || '_'), JSON.stringify(last)); } catch (_) { /* 忽略 */ }
+        }
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
       }
 
       /** 从只读路由刷新当前会话的清单；写操作期间跳过，结果过期则丢弃。 */
@@ -356,6 +435,8 @@ window.__ModuleLoader__.load({
 
       // 会话切换或挂载时读一次；打开时低频轮询，便于看到工具写入的改动。
       useEffect(() => { void refresh(); }, [refresh]);
+      // 切换会话时载入该会话自己的面板尺寸。
+      useEffect(() => { setSize(loadSize(sessionId)); }, [sessionId]);
       useEffect(() => {
         if (!open) return undefined;
         const timer = setInterval(() => { void refresh(); }, 4000);
@@ -590,7 +671,10 @@ window.__ModuleLoader__.load({
         ),
         open ? h('div', {
           className: 'dshwn-panel',
-          style: { top: anchor.top, left: anchor.left },
+          style: Object.assign({
+            top: anchor.top, left: anchor.left,
+            width: Math.max(320, Math.min(size.w, window.innerWidth - 16)),
+          }, size.h ? { height: size.h, maxHeight: 'none' } : { maxHeight: '72vh' }),
         },
           h('div', { className: 'dshwn-head' },
             h('span', { className: 'dshwn-title' },
@@ -745,6 +829,14 @@ window.__ModuleLoader__.load({
               accept: '.json,application/json',
               style: { display: 'none' }, onChange: importNotes,
             }),
+          ),
+          ...['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'].map((dir) =>
+            h('div', {
+              key: dir,
+              className: 'dshwn-resizer is-' + dir,
+              title: '拖动调整面板大小',
+              onMouseDown: (e) => startResize(e, dir),
+            })
           ),
         ) : null,
       );
