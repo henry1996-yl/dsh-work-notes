@@ -23,6 +23,18 @@
                                        },
                         "versions":  [
                                          {
+                                             "version":  "1.0.2",
+                                             "publishTimestamp":  1798541400,
+                                             "source":  {
+                                                            "type":  "git",
+                                                            "url":  "https://github.com/henry1996-yl/dsh-work-notes.git",
+                                                            "commit":  "8ecd12750ae85e7aa246b205d05a5cbabef480a9"
+                                                        },
+                                             "engines":  {
+                                                             "dsh":  "\u003e=0.3.0-rc.4"
+                                                         }
+                                         },
+                                         {
                                              "version":  "1.0.1",
                                              "publishTimestamp":  1798190497,
                                              "source":  {
