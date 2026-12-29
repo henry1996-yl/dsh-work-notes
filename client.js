@@ -431,15 +431,18 @@ window.__ModuleLoader__.load({
           });
       }, [sessionId]);
 
-      // 会话切换或挂载时读一次；打开时低频轮询，便于看到工具写入的改动。
+      // 会话切换或挂载时读一次；打开面板时立即刷新，不必等第一次轮询。
       useEffect(() => { void refresh(); }, [refresh]);
       // 切换会话时载入该会话自己的面板尺寸。
       useEffect(() => { setSize(loadSize(sessionId)); }, [sessionId]);
       useEffect(() => {
-        if (!open) return undefined;
+        if (open) void refresh();
+      }, [open, refresh]);
+      // 面板关闭时也保持低频轮询，让右上角徽标随工具写入的待办同步更新。
+      useEffect(() => {
         const timer = setInterval(() => { void refresh(); }, 4000);
         return () => clearInterval(timer);
-      }, [open, refresh]);
+      }, [refresh]);
 
       /** 向变更路由提交一次操作，成功后用返回的清单更新界面。 */
       const doAction = useCallback((action) => {
